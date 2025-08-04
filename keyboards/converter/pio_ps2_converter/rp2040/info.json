@@ -1,0 +1,5 @@
+{
+    "keyboard_name": "PioPS/2",
+    "processor": "RP2040",
+    "bootloader": "rp2040"
+}

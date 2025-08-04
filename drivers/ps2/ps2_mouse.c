@@ -38,8 +38,11 @@ static inline void ps2_mouse_scroll_button_task(report_mouse_t *mouse_report);
 
 /* ============================= IMPLEMENTATION ============================ */
 
+bool ps2_mouse_active = true;
+
 /* supports only 3 button mouse at this time */
 void ps2_mouse_init(void) {
+    debug_mouse = true;
     ps2_host_init();
 
     wait_ms(PS2_MOUSE_INIT_DELAY); // wait for powering up
@@ -75,6 +78,8 @@ void ps2_mouse_task(void) {
     static uint8_t buttons_prev = 0;
     extern int     tp_buttons;
 
+    if(!ps2_mouse_active) return;
+
     /* receives packet from mouse */
 #ifdef PS2_MOUSE_USE_REMOTE_MODE
     uint8_t rcv;
@@ -86,11 +91,10 @@ void ps2_mouse_task(void) {
 #    ifdef PS2_MOUSE_ENABLE_SCROLLING
         mouse_report.v = -(ps2_host_recv_response() & PS2_MOUSE_SCROLL_MASK);
 #    endif
-    } else {
+    } /* else {
         if (debug_mouse) print("ps2_mouse: fail to get mouse packet\n");
-        /* return here to avoid updating the mouse button state */
         return;
-    }
+    } */
 #else
     if (pbuf_has_data()) {
         mouse_report.buttons = ps2_host_recv_response();
@@ -99,11 +103,10 @@ void ps2_mouse_task(void) {
 #    ifdef PS2_MOUSE_ENABLE_SCROLLING
         mouse_report.v       = -(ps2_host_recv_response() & PS2_MOUSE_SCROLL_MASK);
 #    endif
-    } else {
+    } /* else {
         if (debug_mouse) print("ps2_mouse: fail to get mouse packet\n");
-        /* return here to avoid updating the mouse button state */
         return;
-    }
+    } */
 #endif
 
     mouse_report.buttons |= tp_buttons;

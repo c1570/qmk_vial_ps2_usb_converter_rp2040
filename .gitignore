@@ -1,4 +1,5 @@
 # Junk files
+rp2040_error*
 *.bak
 *.swp
 *~
